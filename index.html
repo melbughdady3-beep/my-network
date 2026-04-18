@@ -3,20 +3,141 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تجديد باقة البغدادي</title>
+    <title>بوابة تجديد الاشتراك - البغدادي</title>
     <style>
-        body { font-family: sans-serif; text-align: center; padding: 50px; background-color: #f0f2f5; }
-        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: inline-block; }
-        h1 { color: #1a73e8; }
-        .btn { background-color: #28a745; color: white; padding: 15px 25px; text-decoration: none; border-radius: 5px; display: inline-block; margin-top: 20px; font-weight: bold; }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid #dadce0;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4285f4;
+            margin-bottom: 8px;
+            display: block;
+        }
+        h2 {
+            font-size: 22px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 30px;
+        }
+        input, select {
+            width: 100%;
+            padding: 13px 15px;
+            margin-bottom: 15px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        input:focus {
+            outline: none;
+            border: 2px solid #1a73e8;
+            padding: 12px 14px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover { background-color: #1b66c9; }
+        
+        /* صندوق الرسائل الجديد */
+        #status-message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            display: none;
+            font-weight: bold;
+        }
+        .loading { background-color: #f1f3f4; color: #5f6368; }
+        .success { background-color: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+        .error { background-color: #fce8e6; color: #c5221f; border: 1px solid #fad2cf; }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h1>🚀 شبكة البغدادي ترحب بك</h1>
-        <p>لو إنت شايف الصفحة دي والنت مقطوع عندك، يبقى التجربة نجحت!</p>
-        <p>هنا في المستقبل هنحط خانة الاسم وزرار التجديد.</p>
-        <a href="#" class="btn">اضغط هنا للتجديد (تجريبي)</a>
-    </div>
+
+<div class="container">
+    <span class="logo">Goo... البغدادي</span>
+    <h2>تجديد الاشتراك</h2>
+    
+    <input type="text" id="username" placeholder="اسم المستخدم (الميكروتك)" required>
+    <input type="tel" id="phone" placeholder="رقم الهاتف" required>
+    
+    <select id="package">
+        <option value="5">باقة 5 جيجا</option>
+        <option value="10">باقة 10 جيجا</option>
+        <option value="20">باقة 20 جيجا</option>
+    </select>
+
+    <button type="button" onclick="sendToTelegram()">إرسال الطلب</button>
+
+    <div id="status-message"></div>
+</div>
+
+<script>
+    function sendToTelegram() {
+        const user = document.getElementById('username').value;
+        const phone = document.getElementById('phone').value;
+        const pkg = document.getElementById('package').value;
+        const status = document.getElementById('status-message');
+
+        if (!user || !phone) {
+            status.innerHTML = "⚠️ يرجى ملء كافة البيانات";
+            status.className = "error";
+            status.style.display = "block";
+            return;
+        }
+
+        status.innerHTML = "⏳ جاري إرسال طلبك للسيستم...";
+        status.className = "loading";
+        status.style.display = "block";
+
+        // بيانات البوت اللي أنت بعتها
+        const token = "7880684900:AAFUxIhia4ADWxqoKMRpEccBvyjKBUX4oJs";
+        const chatId = "-1003932963464";
+        const message = `⚠️ ACTION_RENEW\n👤 المستخدم: ${user}\n📦 الباقة: ${pkg} جيجا\n📱 الهاتف: ${phone}\n━━━━━━━━━━━━━━\n⏳ جاري المعالجة...`;
+
+        const url = `https://api.telegram.org/bot${token}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(message)}`;
+
+        fetch(url)
+            .then(response => {
+                if (response.ok) {
+                    status.innerHTML = "تم إرسال طلبك بنجاح ✅<br>سوف يتم التفعيل خلال لحظات.";
+                    status.className = "success";
+                } else {
+                    throw new Error();
+                }
+            })
+            .catch(() => {
+                status.innerHTML = "❌ فشل الاتصال بالسيستم";
+                status.className = "error";
+            });
+    }
+</script>
+
 </body>
 </html>
